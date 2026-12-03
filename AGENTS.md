@@ -1,26 +1,29 @@
-# AGENTS.md — <NOME DO PROJETO>
+# AGENTS.md — knowledge-skills
 
 ## Ao começar
 1. Leia este arquivo.
 2. Leia `.agents/MEMORIA.md` (estado atual e o que foi feito por último).
-3. Só abra `.agents/CONTEXTO.md` na seção que precisar.
+3. Só abra `.agents/CONTEXTO.md` ou `INDEX.md` na seção que precisar.
 
 ## Ao terminar
 Escreva no fim do `.agents/MEMORIA.md`: data, o que foi feito, decisões, pendências. Atualize "Estado atual" se mudou.
 
 ## Em uma frase
-<o que é o projeto e qual o objetivo agora>
+Biblioteca modular de skills organizadas por categoria (`skills/<categoria>/<skill>/SKILL.md`), pronta para uso em projetos e como knowledge base de um futuro orquestrador.
 
 ## Regras que nunca podem ser quebradas
-- <ex.: não apagar nada, só adicionar>
-- <ex.: não mexer em X>
+- Skills ficam em `skills/<categoria>/<skill>/SKILL.md` e são escritas em **inglês** (economia de tokens e melhor aderência).
+- Documentação do repo (`AGENTS.md`, `.agents/`) e respostas no chat são em **português**.
+- Todo `SKILL.md` deve seguir o frontmatter padrão de `skills/_template/SKILL.md`.
+- Ao adicionar/remover/mover uma skill, atualizar `INDEX.md`.
 - Perguntar antes de decisão nova. Ressalvas vão no chat, não dentro dos arquivos.
 
-## Stack / como rodar
-- <linguagem, framework> · Rodar: `<comando>` · Testar: `<comando>`
-
 ## Onde está cada coisa
-- `<pasta/arquivo>`: <pra que serve>
+- `skills/<categoria>/<skill>/`: cada skill (obrigatório `SKILL.md`; opcionais `scripts/`, `references/`, `assets/`)
+- `skills/_template/SKILL.md`: molde oficial de skill
+- `scripts/import-skill.mjs`: CLI para importar skills de repositórios Git externos
+- `INDEX.md`: catálogo completo por categoria, tags e complexidade
+- `claude-config/`: configuração original de economia de tokens (Claude Code)
 - Memória: `.agents/MEMORIA.md` · Contexto completo: `.agents/CONTEXTO.md`
 
 ## Escolha de modelo (economia)

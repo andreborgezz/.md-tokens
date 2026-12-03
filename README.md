@@ -1,16 +1,42 @@
-# Como usar este modelo
+# knowledge-skills
 
-1. Copie **tudo desta pasta** (inclusive a pasta oculta `.agents`) pra raiz do projeto.
-2. Preencha:
-   - `AGENTS.md` — curto, lido em toda conversa (regras e onde está cada coisa).
-   - `.agents/CONTEXTO.md` — detalhado, lido só quando precisa.
-   - `.agents/MEMORIA.md` — estado atual e decisões; o agente atualiza no fim de cada sessão.
-3. Apague este `LEIA-ME.md`.
+Biblioteca modular de **skills** organizadas por categoria para uso direto em projetos (Antigravity, Claude Code, etc.) e como **knowledge base** filtrável para orquestração de agentes.
 
-- Claude Code lê o `CLAUDE.md`, que puxa o `AGENTS.md`.
-- Antigravity lê o `AGENTS.md` / `GEMINI.md`.
-- Não precisa instalar nada.
-- Pasta `.claude/`: Claude Code começa no Haiku e delega tarefas difíceis pro agente `dificil` (Sonnet) e muito difíceis pro `muito-dificil` (Opus).
-- Antigravity: escolha **Orchestrator** no seletor de modelo (alterna Carbon e Hydrogen sozinho).
+## Estrutura
+```
+knowledge-skills/
+├── AGENTS.md                  # Regras do repositório
+├── INDEX.md                   # Catálogo completo de skills
+├── claude-config/             # Kit base de economia de tokens (Claude Code)
+└── skills/
+    ├── _template/SKILL.md     # Molde oficial para novas skills
+    ├── token-economy/         # Economia de tokens e memória em camadas
+    ├── code/                  # Engenharia transversal (arquitetura, debug, review, testes)
+    ├── backend/               # node-express, typescript, java-spring
+    ├── frontend/              # react, css-tailwind
+    ├── database/              # postgresql, sql-server
+    ├── devops-cloud/          # docker, aws
+    └── automations/           # python
+```
 
-Dica: quanto menor o `AGENTS.md` e a `MEMORIA.md`, menos tokens por conversa.
+## Como usar
+- **Em projetos / agentes**: copie a pasta da skill desejada (ex: `skills/code/systematic-debugging/`) para o diretório de skills do seu projeto/ferramenta, ou aponte o agente para ela.
+- **Via orquestrador**: filtre por pasta (`skills/<categoria>/`) e faça parse do frontmatter YAML (`name`, `description`, `category`, `tags`, `complexity`, `version`).
+- **Kit Claude Code**: `claude-config/` mantém a configuração base (`Haiku` padrão + agentes `dificil` e `muito-dificil`).
+
+## Importando uma skill de outro repositório
+Use `scripts/import-skill.mjs` (requer Node.js e Git). Ele clona o repositório, copia **todos** os arquivos/softwares da skill sem alterar sua estrutura, normaliza o frontmatter do `SKILL.md` (salvando `source`) e atualiza o `INDEX.md`:
+
+```bash
+node scripts/import-skill.mjs <repo-url|owner/repo> --category <categoria> [--name <nome>] [--subpath <pasta>] [--dry-run]
+```
+
+Exemplo:
+```bash
+node scripts/import-skill.mjs Vincentwei1021/video-shotcraft --category video --dry-run
+```
+
+## Criando uma nova skill manualmente
+1. Copie `skills/_template/SKILL.md` para `skills/<categoria>/<nome-da-skill>/SKILL.md`.
+2. Escreva o conteúdo em **inglês** (maior aderência e economia de tokens), objetivo e acionável.
+3. Adicione a entrada correspondente em `INDEX.md`.
