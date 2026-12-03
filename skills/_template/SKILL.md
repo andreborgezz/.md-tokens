@@ -24,5 +24,9 @@ version: 1.0.0
 ## Guardrails
 - Non-negotiable rule or common pitfall to avoid.
 
+## Runtime Execution (when `scripts/` exists)
+- Prefer running bundled scripts via the portable detector (`scripts/run-skill.ps1 -Script <name>` on Windows, `scripts/run-skill.sh <name>` on Unix) so the available local runtime (Python, Node, Java, shell) is selected automatically.
+- If no compatible runtime is installed, report the detected runtimes and either guide installation or adapt to an available runtime.
+
 ## Output Format
 - Concise structure expected when this skill completes.

@@ -29,8 +29,10 @@ k-skill list [--origin custom|imported] [--category <categoria>]
 k-skill search <termo> [--origin custom|imported] [--category <categoria>]
 k-skill use <skill|categoria/skill> [--target <pasta>] [--force]
 k-skill import <repo-url|owner/repo> --category <categoria> [--name <nome>] [--dry-run]
+k-skill doctor
 ```
-- `k-skill use` copia a pasta inteira da skill (incluindo `scripts/`, `assets/`, etc.) para `.agents/skills/<skill>/` no diretório atual (ou `--target .claude/skills`).
+- `k-skill use` copia a pasta inteira da skill (incluindo `scripts/`, `assets/`, etc.) para `.agents/skills/<skill>/` no diretório atual (ou `--target .claude/skills`). Se a skill possuir `scripts/`, injeta automaticamente os detectores portáteis `run-skill.ps1` (Windows) e `run-skill.sh` (Unix), que escolhem o runtime disponível no PC (`python`, `node`, `java`, `pwsh`, `bash`) ou reportam o que falta.
+- `k-skill doctor` verifica quais runtimes estão instalados na máquina.
 
 ## Importando uma skill de outro repositório
 Você pode usar `k-skill import ...` de qualquer lugar ou `node scripts/import-skill.mjs ...` direto no repo. Ele clona o repositório, copia **todos** os arquivos/softwares da skill para `skills/imported/<categoria>/<nome>/`, normaliza o frontmatter do `SKILL.md` (salvando `source`) e atualiza o `INDEX.md`:

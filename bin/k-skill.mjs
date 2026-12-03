@@ -14,6 +14,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
 const SKILLS_ROOT = path.join(REPO_ROOT, "skills");
+const RUNTIME_TEMPLATE_DIR = path.join(SKILLS_ROOT, "_template", "runtime");
 const IMPORT_SCRIPT = path.join(REPO_ROOT, "scripts", "import-skill.mjs");
 
 const ORIGINS = ["custom", "imported"];
@@ -26,6 +27,7 @@ Usage:
   k-skill search <query> [--origin custom|imported] [--category <name>]
   k-skill use <skill|category/skill|origin/category/skill> [--target <dir>] [--force]
   k-skill import <repo-url|owner/repo> --category <name> [import-options]
+  k-skill doctor
 
 Options:
   --origin, -o <type>     Filter by origin: custom | imported
@@ -244,7 +246,58 @@ function cmdUse(tokens) {
   }
 
   const copied = copyDirRecursive(skill.dir, destDir);
+  const injected = injectPortableRunner(destDir);
   console.log(`Installed '${skill.id}' -> ${destDir} (${copied} file(s)).`);
+  if (injected.length > 0) {
+    console.log(`Added portable runtime detector: ${injected.join(", ")} in scripts/`);
+  }
+}
+
+function injectPortableRunner(destDir) {
+  const scriptsDir = path.join(destDir, "scripts");
+  if (!fs.existsSync(scriptsDir) || !fs.existsSync(RUNTIME_TEMPLATE_DIR)) {
+    return [];
+  }
+  const added = [];
+  for (const file of ["run-skill.ps1", "run-skill.sh"]) {
+    const src = path.join(RUNTIME_TEMPLATE_DIR, file);
+    const dst = path.join(scriptsDir, file);
+    if (fs.existsSync(src) && !fs.existsSync(dst)) {
+      fs.copyFileSync(src, dst);
+      added.push(file);
+    }
+  }
+  return added;
+}
+
+function probeRuntime(cmd, args = ["--version"]) {
+  try {
+    const out = execFileSync(cmd, args, {
+      stdio: ["ignore", "pipe", "pipe"],
+      encoding: "utf8",
+    });
+    return (out || "available").trim().split(/\r?\n/)[0];
+  } catch (err) {
+    // Java prints version to stderr
+    const stderr = err?.stderr ? String(err.stderr).trim().split(/\r?\n/)[0] : "";
+    if (err?.status === 0 && stderr) return stderr;
+    return null;
+  }
+}
+
+function cmdDoctor() {
+  const checks = [
+    ["python", () => probeRuntime("python3") || probeRuntime("python") || probeRuntime("py")],
+    ["node", () => probeRuntime("node", ["-v"])],
+    ["java", () => probeRuntime("java", ["-version"])],
+    ["git", () => probeRuntime("git", ["--version"])],
+    ["pwsh", () => probeRuntime("pwsh", ["-v"]) || probeRuntime("powershell", ["-NoProfile", "-Command", "$PSVersionTable.PSVersion.ToString()"])],
+  ];
+  console.log("Local runtimes:");
+  for (const [name, fn] of checks) {
+    const res = fn();
+    console.log(`  ${name.padEnd(8)}: ${res || "NOT FOUND"}`);
+  }
 }
 
 function cmdImport(tokens) {
@@ -269,6 +322,8 @@ function main() {
     cmdUse(rest);
   } else if (cmd === "import") {
     cmdImport(rest);
+  } else if (cmd === "doctor") {
+    cmdDoctor();
   } else {
     throw new Error(`Unknown command '${cmd}'. Run 'k-skill --help' for usage.`);
   }
