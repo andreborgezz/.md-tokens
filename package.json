@@ -1,0 +1,12 @@
+{
+  "name": "knowledge-skills",
+  "version": "1.0.0",
+  "description": "Modular AI skills library and global CLI (k-skill)",
+  "type": "module",
+  "bin": {
+    "k-skill": "./bin/k-skill.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

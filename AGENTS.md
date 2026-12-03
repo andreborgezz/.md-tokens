@@ -9,19 +9,21 @@
 Escreva no fim do `.agents/MEMORIA.md`: data, o que foi feito, decisões, pendências. Atualize "Estado atual" se mudou.
 
 ## Em uma frase
-Biblioteca modular de skills organizadas por categoria (`skills/<categoria>/<skill>/SKILL.md`), pronta para uso em projetos e como knowledge base de um futuro orquestrador.
+Biblioteca modular de skills organizadas por origem (`custom/` e `imported/`) e categoria (`skills/<origem>/<categoria>/<skill>/SKILL.md`), com CLI global `k-skill`.
 
 ## Regras que nunca podem ser quebradas
-- Skills ficam em `skills/<categoria>/<skill>/SKILL.md` e são escritas em **inglês** (economia de tokens e melhor aderência).
+- Skills ficam em `skills/<custom|imported>/<categoria>/<skill>/SKILL.md` e são escritas em **inglês** (economia de tokens e melhor aderência).
 - Documentação do repo (`AGENTS.md`, `.agents/`) e respostas no chat são em **português**.
 - Todo `SKILL.md` deve seguir o frontmatter padrão de `skills/_template/SKILL.md`.
 - Ao adicionar/remover/mover uma skill, atualizar `INDEX.md`.
 - Perguntar antes de decisão nova. Ressalvas vão no chat, não dentro dos arquivos.
 
 ## Onde está cada coisa
-- `skills/<categoria>/<skill>/`: cada skill (obrigatório `SKILL.md`; opcionais `scripts/`, `references/`, `assets/`)
+- `skills/custom/<categoria>/<skill>/`: skills autorais criadas na biblioteca
+- `skills/imported/<categoria>/<skill>/`: skills importadas de repositórios externos
 - `skills/_template/SKILL.md`: molde oficial de skill
-- `scripts/import-skill.mjs`: CLI para importar skills de repositórios Git externos
+- `bin/k-skill.mjs`: CLI global (`k-skill list|search|use|import`)
+- `scripts/import-skill.mjs`: importador de skills de repositórios Git externos
 - `INDEX.md`: catálogo completo por categoria, tags e complexidade
 - `claude-config/`: configuração original de economia de tokens (Claude Code)
 - Memória: `.agents/MEMORIA.md` · Contexto completo: `.agents/CONTEXTO.md`

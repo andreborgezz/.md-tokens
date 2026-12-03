@@ -7,36 +7,39 @@ Biblioteca modular de **skills** organizadas por categoria para uso direto em pr
 knowledge-skills/
 ├── AGENTS.md                  # Regras do repositório
 ├── INDEX.md                   # Catálogo completo de skills
+├── package.json               # Config da CLI global (k-skill)
+├── bin/k-skill.mjs            # CLI global: list, search, use, import
+├── scripts/import-skill.mjs   # Importador de repositórios Git externos
 ├── claude-config/             # Kit base de economia de tokens (Claude Code)
 └── skills/
     ├── _template/SKILL.md     # Molde oficial para novas skills
-    ├── token-economy/         # Economia de tokens e memória em camadas
-    ├── code/                  # Engenharia transversal (arquitetura, debug, review, testes)
-    ├── backend/               # node-express, typescript, java-spring
-    ├── frontend/              # react, css-tailwind
-    ├── database/              # postgresql, sql-server
-    ├── devops-cloud/          # docker, aws
-    └── automations/           # python
+    ├── custom/                # Skills autorais (token-economy, code, backend, frontend, database, devops-cloud, automations)
+    └── imported/              # Skills clonadas/importadas do GitHub
 ```
 
-## Como usar
-- **Em projetos / agentes**: copie a pasta da skill desejada (ex: `skills/code/systematic-debugging/`) para o diretório de skills do seu projeto/ferramenta, ou aponte o agente para ela.
-- **Via orquestrador**: filtre por pasta (`skills/<categoria>/`) e faça parse do frontmatter YAML (`name`, `description`, `category`, `tags`, `complexity`, `version`).
-- **Kit Claude Code**: `claude-config/` mantém a configuração base (`Haiku` padrão + agentes `dificil` e `muito-dificil`).
+## CLI Global (`k-skill`)
+Para usar de qualquer pasta do PC, instale globalmente uma única vez na raiz do repo:
+```bash
+npm link
+```
+
+Comandos:
+```bash
+k-skill list [--origin custom|imported] [--category <categoria>]
+k-skill search <termo> [--origin custom|imported] [--category <categoria>]
+k-skill use <skill|categoria/skill> [--target <pasta>] [--force]
+k-skill import <repo-url|owner/repo> --category <categoria> [--name <nome>] [--dry-run]
+```
+- `k-skill use` copia a pasta inteira da skill (incluindo `scripts/`, `assets/`, etc.) para `.agents/skills/<skill>/` no diretório atual (ou `--target .claude/skills`).
 
 ## Importando uma skill de outro repositório
-Use `scripts/import-skill.mjs` (requer Node.js e Git). Ele clona o repositório, copia **todos** os arquivos/softwares da skill sem alterar sua estrutura, normaliza o frontmatter do `SKILL.md` (salvando `source`) e atualiza o `INDEX.md`:
+Você pode usar `k-skill import ...` de qualquer lugar ou `node scripts/import-skill.mjs ...` direto no repo. Ele clona o repositório, copia **todos** os arquivos/softwares da skill para `skills/imported/<categoria>/<nome>/`, normaliza o frontmatter do `SKILL.md` (salvando `source`) e atualiza o `INDEX.md`:
 
 ```bash
-node scripts/import-skill.mjs <repo-url|owner/repo> --category <categoria> [--name <nome>] [--subpath <pasta>] [--dry-run]
-```
-
-Exemplo:
-```bash
-node scripts/import-skill.mjs Vincentwei1021/video-shotcraft --category video --dry-run
+k-skill import Vincentwei1021/video-shotcraft --category video --dry-run
 ```
 
 ## Criando uma nova skill manualmente
-1. Copie `skills/_template/SKILL.md` para `skills/<categoria>/<nome-da-skill>/SKILL.md`.
+1. Copie `skills/_template/SKILL.md` para `skills/custom/<categoria>/<nome-da-skill>/SKILL.md`.
 2. Escreva o conteúdo em **inglês** (maior aderência e economia de tokens), objetivo e acionável.
 3. Adicione a entrada correspondente em `INDEX.md`.

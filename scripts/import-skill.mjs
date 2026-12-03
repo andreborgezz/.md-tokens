@@ -16,6 +16,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
 const SKILLS_DIR = path.join(REPO_ROOT, "skills");
+const CUSTOM_DIR = path.join(SKILLS_DIR, "custom");
+const IMPORTED_DIR = path.join(SKILLS_DIR, "imported");
 const INDEX_PATH = path.join(REPO_ROOT, "INDEX.md");
 
 function printUsage() {
@@ -24,11 +26,11 @@ function printUsage() {
   node scripts/import-skill.mjs <repo-url|owner/repo> --category <category> [options]
 
 Options:
-  --category, -c <name>   Target category folder under skills/ (required)
+  --category, -c <name>   Target category folder under skills/imported/ (required)
   --name, -n <name>       Target skill folder name in kebab-case (optional)
   --subpath, -s <path>    Subdirectory inside the source repo containing the skill
   --branch, -b <branch>   Git branch or tag to clone
-  --force, -f             Overwrite if skills/<category>/<name> already exists
+  --force, -f             Overwrite if skills/imported/<category>/<name> already exists
   --dry-run               Preview actions without modifying the workspace
   --help, -h              Show this help
 
@@ -36,12 +38,14 @@ Existing categories: ${categories.join(", ") || "(none)"}`);
 }
 
 function listCategories() {
-  if (!fs.existsSync(SKILLS_DIR)) return [];
-  return fs
-    .readdirSync(SKILLS_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith("_"))
-    .map((d) => d.name)
-    .sort();
+  const set = new Set();
+  for (const base of [CUSTOM_DIR, IMPORTED_DIR]) {
+    if (!fs.existsSync(base)) continue;
+    for (const d of fs.readdirSync(base, { withFileTypes: true })) {
+      if (d.isDirectory() && !d.name.startsWith("_")) set.add(d.name);
+    }
+  }
+  return [...set].sort();
 }
 
 function parseArgs(argv) {
@@ -263,7 +267,7 @@ function updateIndexFile(meta, dryRun) {
     meta.description.length > 100
       ? `${meta.description.slice(0, 97).trimEnd()}...`
       : meta.description;
-  const newRow = `| [${meta.name}](skills/${meta.category}/${meta.name}/SKILL.md) | \`${meta.complexity}\` | ${tagsFormatted} | ${summary} |`;
+  const newRow = `| [${meta.name}](skills/imported/${meta.category}/${meta.name}/SKILL.md) | \`${meta.complexity}\` | ${tagsFormatted} | ${summary} |`;
 
   const sectionHeader = `## \`${meta.category}\``;
   const headerIdx = lines.findIndex((l) => l.trim() === sectionHeader);
@@ -338,10 +342,10 @@ function main() {
       throw new Error("Could not determine skill name. Pass --name <kebab-case-name>.");
     }
 
-    const destDir = path.join(SKILLS_DIR, category, skillName);
+    const destDir = path.join(IMPORTED_DIR, category, skillName);
     if (fs.existsSync(destDir) && !args.force) {
       throw new Error(
-        `Destination already exists: skills/${category}/${skillName}. Use --force to overwrite.`
+        `Destination already exists: skills/imported/${category}/${skillName}. Use --force to overwrite.`
       );
     }
 
@@ -362,7 +366,7 @@ function main() {
     if (args.dryRun) {
       console.log("[DRY RUN] Would import skill:");
       console.log(`  Source dir : ${relSubpath || "."}`);
-      console.log(`  Target dir : skills/${category}/${skillName}/`);
+      console.log(`  Target dir : skills/imported/${category}/${skillName}/`);
       console.log(`  INDEX row  : ${updateIndexFile(meta, true)}`);
       return;
     }
@@ -375,7 +379,7 @@ function main() {
     fs.writeFileSync(path.join(destDir, "SKILL.md"), markdown, "utf8");
     const indexRow = updateIndexFile(meta, false);
 
-    console.log(`Imported '${skillName}' into skills/${category}/${skillName}/ (${copiedFiles} files copied).`);
+    console.log(`Imported '${skillName}' into skills/imported/${category}/${skillName}/ (${copiedFiles} files copied).`);
     console.log(`Updated INDEX.md: ${indexRow}`);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

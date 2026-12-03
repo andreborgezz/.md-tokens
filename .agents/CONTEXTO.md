@@ -10,16 +10,13 @@ knowledge-skills/
 ├── .agents/
 │   ├── MEMORIA.md             # Estado atual e log de sessões
 │   └── CONTEXTO.md            # Este arquivo (detalhes estruturais)
-├── claude-config/             # Config base Claude Code (Haiku/Sonnet/Opus)
+├── package.json / bin/k-skill.mjs # CLI global (list, search, use, import)
+├── scripts/import-skill.mjs       # Importador de skills externas
+├── claude-config/                 # Config base Claude Code (Haiku/Sonnet/Opus)
 └── skills/
-    ├── _template/SKILL.md     # Molde padrão
-    ├── token-economy/         # Economia de tokens e memória de agentes
-    ├── code/                  # Engenharia transversal (architecture, debugging, refactor, review, tests)
-    ├── backend/               # node-express, typescript, java-spring
-    ├── frontend/              # react, css-tailwind
-    ├── database/              # postgresql, sql-server
-    ├── devops-cloud/          # docker, aws
-    └── automations/           # python
+    ├── _template/SKILL.md         # Molde padrão
+    ├── custom/                    # Skills autorais (token-economy, code, backend, frontend, database, devops-cloud, automations)
+    └── imported/                  # Skills clonadas de repositórios externos
 ```
 
 ## Schema do Frontmatter (`SKILL.md`)
