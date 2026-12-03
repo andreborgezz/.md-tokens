@@ -4,6 +4,7 @@
   "description": "Modular AI skills library and global CLI (k-skill)",
   "type": "module",
   "bin": {
+    "k": "./bin/k-skill.mjs",
     "k-skill": "./bin/k-skill.mjs"
   },
   "engines": {

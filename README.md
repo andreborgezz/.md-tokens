@@ -17,28 +17,28 @@ knowledge-skills/
     └── imported/              # Skills clonadas/importadas do GitHub
 ```
 
-## CLI Global (`k-skill`)
+## CLI Global (`k` / `k-skill`)
 Para usar de qualquer pasta do PC, instale globalmente uma única vez na raiz do repo:
 ```bash
 npm link
 ```
 
-Comandos:
+Comandos (pode usar `k` ou `k-skill`):
 ```bash
-k-skill list [--origin custom|imported] [--category <categoria>]
-k-skill search <termo> [--origin custom|imported] [--category <categoria>]
-k-skill use <skill|categoria/skill> [--target <pasta>] [--force]
-k-skill import <repo-url|owner/repo> --category <categoria> [--name <nome>] [--dry-run]
-k-skill doctor
+k list [--origin custom|imported] [--category <categoria>]
+k search <termo> [--origin custom|imported] [--category <categoria>]
+k use <skill|categoria/skill> [--target <pasta>] [--force]
+k clone <repo-url|owner/repo> [--category <categoria>] [--name <nome>] [--dry-run]
+k doctor
 ```
 - `k-skill use` copia a pasta inteira da skill (incluindo `scripts/`, `assets/`, etc.) para `.agents/skills/<skill>/` no diretório atual (ou `--target .claude/skills`). Se a skill possuir `scripts/`, injeta automaticamente os detectores portáteis `run-skill.ps1` (Windows) e `run-skill.sh` (Unix), que escolhem o runtime disponível no PC (`python`, `node`, `java`, `pwsh`, `bash`) ou reportam o que falta.
 - `k-skill doctor` verifica quais runtimes estão instalados na máquina.
 
 ## Importando uma skill de outro repositório
-Você pode usar `k-skill import ...` de qualquer lugar ou `node scripts/import-skill.mjs ...` direto no repo. Ele clona o repositório, copia **todos** os arquivos/softwares da skill para `skills/imported/<categoria>/<nome>/`, normaliza o frontmatter do `SKILL.md` (salvando `source`) e atualiza o `INDEX.md`:
+Você pode usar `k clone <repo>` (ou `k-skill import ...`) de qualquer lugar. Se não passar `--category`, a CLI pergunta a categoria no terminal (ou usa `general`). Ela clona o repositório, copia **todos** os arquivos/softwares da skill para `skills/imported/<categoria>/<nome>/`, normaliza o frontmatter do `SKILL.md` (salvando `source`) e atualiza o `INDEX.md`:
 
 ```bash
-k-skill import Vincentwei1021/video-shotcraft --category video --dry-run
+k clone Vincentwei1021/video-shotcraft --category video --dry-run
 ```
 
 ## Criando uma nova skill manualmente

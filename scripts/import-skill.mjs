@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import readline from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -23,10 +24,10 @@ const INDEX_PATH = path.join(REPO_ROOT, "INDEX.md");
 function printUsage() {
   const categories = listCategories();
   console.log(`Usage:
-  node scripts/import-skill.mjs <repo-url|owner/repo> --category <category> [options]
+  k clone <repo-url|owner/repo> [--category <category>] [options]
 
 Options:
-  --category, -c <name>   Target category folder under skills/imported/ (required)
+  --category, -c <name>   Target category folder under skills/imported/ (default: prompt or 'general')
   --name, -n <name>       Target skill folder name in kebab-case (optional)
   --subpath, -s <path>    Subdirectory inside the source repo containing the skill
   --branch, -b <branch>   Git branch or tag to clone
@@ -308,14 +309,30 @@ function updateIndexFile(meta, dryRun) {
   return newRow;
 }
 
-function main() {
+async function resolveCategory(argCategory) {
+  if (argCategory) return toKebabCase(argCategory);
+  if (!process.stdin.isTTY) return "general";
+  const existing = listCategories();
+  if (existing.length > 0) {
+    console.log(`Existing categories: ${existing.join(", ")}`);
+  }
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const answer = (await rl.question("Category [general]: ")).trim();
+    return toKebabCase(answer || "general");
+  } finally {
+    rl.close();
+  }
+}
+
+async function main() {
   const args = parseArgs(process.argv.slice(2));
-  if (args.help || !args.repo || !args.category) {
+  if (args.help || !args.repo) {
     printUsage();
     process.exit(args.help ? 0 : 1);
   }
 
-  const category = toKebabCase(args.category);
+  const category = await resolveCategory(args.category);
   const repoUrl = normalizeRepoUrl(args.repo);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "import-skill-"));
 
@@ -386,9 +403,7 @@ function main() {
   }
 }
 
-try {
-  main();
-} catch (err) {
+main().catch((err) => {
   console.error(`Error: ${err.message}`);
   process.exit(1);
-}
+});

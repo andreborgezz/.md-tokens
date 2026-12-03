@@ -20,14 +20,14 @@ const IMPORT_SCRIPT = path.join(REPO_ROOT, "scripts", "import-skill.mjs");
 const ORIGINS = ["custom", "imported"];
 
 function printHelp() {
-  console.log(`k-skill — Knowledge Skills CLI
+  console.log(`k / k-skill — Knowledge Skills CLI
 
 Usage:
-  k-skill list [--origin custom|imported] [--category <name>]
-  k-skill search <query> [--origin custom|imported] [--category <name>]
-  k-skill use <skill|category/skill|origin/category/skill> [--target <dir>] [--force]
-  k-skill import <repo-url|owner/repo> --category <name> [import-options]
-  k-skill doctor
+  k list [--origin custom|imported] [--category <name>]
+  k search <query> [--origin custom|imported] [--category <name>]
+  k use <skill|category/skill|origin/category/skill> [--target <dir>] [--force]
+  k clone <repo-url|owner/repo> [--category <name>] [import-options]
+  k doctor
 
 Options:
   --origin, -o <type>     Filter by origin: custom | imported
@@ -320,7 +320,7 @@ function main() {
     cmdSearch(rest);
   } else if (cmd === "use" || cmd === "install" || cmd === "add") {
     cmdUse(rest);
-  } else if (cmd === "import") {
+  } else if (cmd === "import" || cmd === "clone") {
     cmdImport(rest);
   } else if (cmd === "doctor") {
     cmdDoctor();
